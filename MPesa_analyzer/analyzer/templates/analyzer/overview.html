@@ -1,0 +1,89 @@
+{% extends 'analyzer/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Overview</h1>
+    <a href="{% url 'analyzer:upload' %}" class="btn btn-outline-secondary">Upload another</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-sm-4">{{ date_form.start_date }}</div>
+    <div class="col-sm-4">{{ date_form.end_date }}</div>
+    <div class="col-sm-4"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+    </form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Total Received</div>
+            <div class="fs-3 fw-bold">Ksh {{ stats.total_received|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Transactions</div>
+            <div class="fs-3 fw-bold">{{ stats.total_transactions }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Average</div>
+            <div class="fs-3 fw-bold">Ksh {{ stats.avg_transaction|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h5>Cumulative Growth</h5>
+            <canvas id="growthChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h5>Top Senders</h5>
+            <canvas id="topSendersChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card p-3">
+            <h5>Monthly Distribution</h5>
+            <canvas id="monthlyChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const growthData = {{ growth_data|safe }};
+const topSenders = {{ top_senders|safe }};
+const monthlyData = {{ monthly_data|safe }};
+
+new Chart(document.getElementById('growthChart'), {
+  type: 'line',
+  data: {
+    labels: growthData.map(d => d.date),
+    datasets: [{ label: 'Cumulative', data: growthData.map(d => d.cumulative), borderColor: '#0d6efd', fill: false }]
+  }
+});
+
+new Chart(document.getElementById('topSendersChart'), {
+  type: 'pie',
+  data: {
+    labels: topSenders.map(d => d.name),
+    datasets: [{ data: topSenders.map(d => d.amount), backgroundColor: ['#0d6efd','#6610f2','#6f42c1','#d63384','#dc3545','#fd7e14','#ffc107','#198754'] }]
+  }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: monthlyData.map(d => d.month),
+    datasets: [{ label: 'Amount', data: monthlyData.map(d => d.amount), backgroundColor: '#20c997' }]
+  }
+});
+</script>
+{% endblock %}
