@@ -1,56 +1,44 @@
 {% extends 'analyzer/base.html' %}
 {% block title %}Overview{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Overview</h1>
-    <a href="{% url 'analyzer:upload' %}" class="btn btn-outline-secondary">Upload another</a>
+<div class="flex items-center justify-between mb-4">
+    <h1 class="text-xl font-semibold">Overview</h1>
+    <a href="{% url 'analyzer:upload' %}" class="inline-flex items-center px-3 py-2 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm">Upload another</a>
 </div>
 
-<form method="get" class="row g-2 mb-4">
-    <div class="col-sm-4">{{ date_form.start_date }}</div>
-    <div class="col-sm-4">{{ date_form.end_date }}</div>
-    <div class="col-sm-4"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+<form method="get" class="grid sm:grid-cols-3 gap-2 mb-5">
+    <div>{{ date_form.start_date }}</div>
+    <div>{{ date_form.end_date }}</div>
+    <div><button class="w-full inline-flex items-center justify-center px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-md" type="submit">Filter</button></div>
     </form>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card p-3">
-            <div class="text-muted">Total Received</div>
-            <div class="fs-3 fw-bold">Ksh {{ stats.total_received|floatformat:2 }}</div>
-        </div>
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200">
+        <div class="text-xs uppercase tracking-wide text-slate-500">Total Received</div>
+        <div class="text-2xl font-semibold text-slate-900">Ksh {{ stats.total_received|floatformat:2 }}</div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-3">
-            <div class="text-muted">Transactions</div>
-            <div class="fs-3 fw-bold">{{ stats.total_transactions }}</div>
-        </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200">
+        <div class="text-xs uppercase tracking-wide text-slate-500">Transactions</div>
+        <div class="text-2xl font-semibold text-slate-900">{{ stats.total_transactions }}</div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-3">
-            <div class="text-muted">Average</div>
-            <div class="fs-3 fw-bold">Ksh {{ stats.avg_transaction|floatformat:2 }}</div>
-        </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200">
+        <div class="text-xs uppercase tracking-wide text-slate-500">Average</div>
+        <div class="text-2xl font-semibold text-slate-900">Ksh {{ stats.avg_transaction|floatformat:2 }}</div>
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-6">
-        <div class="card p-3">
-            <h5>Cumulative Growth</h5>
-            <canvas id="growthChart" height="140"></canvas>
-        </div>
+<div class="grid lg:grid-cols-2 gap-4">
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200">
+        <h5 class="font-semibold mb-2">Cumulative Growth</h5>
+        <canvas id="growthChart" height="140"></canvas>
     </div>
-    <div class="col-lg-6">
-        <div class="card p-3">
-            <h5>Top Senders</h5>
-            <canvas id="topSendersChart" height="140"></canvas>
-        </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200">
+        <h5 class="font-semibold mb-2">Top Senders</h5>
+        <canvas id="topSendersChart" height="140"></canvas>
     </div>
-    <div class="col-12">
-        <div class="card p-3">
-            <h5>Monthly Distribution</h5>
-            <canvas id="monthlyChart" height="120"></canvas>
-        </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-slate-200 lg:col-span-2">
+        <h5 class="font-semibold mb-2">Monthly Distribution</h5>
+        <canvas id="monthlyChart" height="120"></canvas>
     </div>
 </div>
 {% endblock %}
@@ -71,10 +59,29 @@ new Chart(document.getElementById('growthChart'), {
 });
 
 new Chart(document.getElementById('topSendersChart'), {
-  type: 'pie',
+  type: 'doughnut',
   data: {
     labels: topSenders.map(d => d.name),
-    datasets: [{ data: topSenders.map(d => d.amount), backgroundColor: ['#0d6efd','#6610f2','#6f42c1','#d63384','#dc3545','#fd7e14','#ffc107','#198754'] }]
+    datasets: [{
+      data: topSenders.map(d => d.amount),
+      backgroundColor: ['#0d6efd','#6610f2','#6f42c1','#d63384','#dc3545','#fd7e14','#ffc107','#198754'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    cutout: '60%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: {
+          usePointStyle: true,
+          pointStyle: 'circle',
+          boxWidth: 8,
+          boxHeight: 8,
+          padding: 16,
+        }
+      }
+    }
   }
 });
 

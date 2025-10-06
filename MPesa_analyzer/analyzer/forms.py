@@ -26,6 +26,19 @@ class PDFUploadForm(forms.ModelForm):
             'file': 'Upload M-Pesa Statement PDF'
         }
 
+    def clean_file(self):
+        uploaded = self.cleaned_data.get('file')
+        if not uploaded:
+            return uploaded
+        # Type validation
+        if not uploaded.name.lower().endswith('.pdf'):
+            raise forms.ValidationError('Only .pdf files are allowed.')
+        # Size validation (10 MB)
+        max_bytes = 10 * 1024 * 1024
+        if uploaded.size and uploaded.size > max_bytes:
+            raise forms.ValidationError('File too large (max 10 MB).')
+        return uploaded
+
 
 class DateFilterForm(forms.Form):
     """Form for filtering transactions by date range"""
