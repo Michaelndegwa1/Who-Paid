@@ -17,7 +17,7 @@ from .utils import (
 import json
 import io
 import pandas as pd
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 
 
 class UploadPDFView(View):
@@ -332,3 +332,12 @@ class DeleteUploadView(View):
         pdf.delete()
         messages.success(request, 'Upload deleted.')
         return redirect('analyzer:upload')
+
+
+def health_check(request):
+    """Simple health check endpoint for AWS"""
+    return JsonResponse({
+        'status': 'healthy',
+        'message': 'MPesa Analyzer is running',
+        'version': '1.0.0'
+    })

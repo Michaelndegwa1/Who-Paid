@@ -12,4 +12,5 @@ urlpatterns = [
     path('filter-sender/export/pdf/', views.FilterSenderExportPDFView.as_view(), name='filter_sender_export_pdf'),
     path('raw-data/', views.RawDataView.as_view(), name='raw_data'),
     path('delete-upload/<int:pdf_id>/', views.DeleteUploadView.as_view(), name='delete_upload'),
+    path('health/', views.health_check, name='health_check'),
 ]
